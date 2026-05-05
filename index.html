@@ -2,41 +2,37 @@
 <html lang="ky">
 <head>
     <meta charset="UTF-8">
-   <link rel="stylesheet" href="style.css">
-    <title>Кыз Узатуу - Infinite TikTok Style</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="stylesheet" href="style.css ">
+    <title>Кыз Узатуу</title>
     <script src="https://cdn.tailwindcss.com"></script>
-
+    
 </head>
 <body>
 
     <div id="phone-viewport">
-        <!-- Индикаторы -->
         <div class="top-nav" id="top-nav"></div>
 
         <div id="feed">
-            <!-- Сцена 1 -->
+            <!-- Слайды будут здесь (генерируются или вставляются из вашего кода) -->
             <section class="video-slide" data-index="0">
-                <img src="./img/2026-05-05 170240.png" class="bg-media" >
+                <img src="./img/2026-05-05 170240.png" class="bg-media">
                 <div class="content-overlay">
                     <div class="text-wrap">
                         <h2 class="title">Ата-энеңдин эркеси, <br> алтын кызы</h2>
-                        <!-- <p class="desc">@кызузатуу • Оригиналдуу аудио</p> -->
                     </div>
                 </div>
             </section>
 
-            <!-- Сцена 2 -->
             <section class="video-slide" data-index="1">
-             <img src="./img/WhatsApp Image 2026-05-05 at 19.07.33.jpeg">
+                <img src="./img/WhatsApp Image 2026-05-05 at 19.07.33.jpeg" class="bg-media">
                 <div class="content-overlay">
                     <div class="text-wrap">
                         <h2 class="title">Жаңы турмуш босогосу, <br> бакыт тилейбиз!</h2>
-                        <!-- <p class="desc">#бакыт #той2024</p> -->
                     </div>
                 </div>
             </section>
 
-            <!-- Сцена 3 -->
             <section class="video-slide" data-index="2">
                 <img src="./img/WhatsApp Image 2026-05-05 at 19.07.32.jpeg" class="bg-media">
                 <div class="content-overlay">
@@ -47,7 +43,6 @@
                 </div>
             </section>
 
-            <!-- Сцена 4 -->
             <section class="video-slide" data-index="3">
                 <img src="./img/WhatsApp Image 2026-05-05 at 19.07.33 (1).jpeg" class="bg-media">
                 <div class="content-overlay">
@@ -58,12 +53,11 @@
                 </div>
             </section>
 
-            <!-- Сцена 5 -->
             <section class="video-slide" data-index="4">
                 <div class="final-glow"></div>
                 <div class="content-overlay" style="bottom: 45%;">
                     <div class="text-wrap" style="text-align: center;">
-                        <h2 class="title" style="font-size: 42px; color: #d4af37;">Бактылуу бол!</h2>
+                        <h2 class="title" style="font-size: 38px; color: #d4af37;">Бактылуу бол!</h2>
                         <p class="desc">Түбөлүк сүйүү каалайбыз ✨</p>
                     </div>
                 </div>
@@ -71,26 +65,23 @@
         </div>
 
 
-        <div class="hint-swipe">Листай вверх ☝️</div>
+        <div class="hint-swipe">Өйдө сыдырыңыз ☝️</div>
     </div>
 
     <script>
+        // Динамическая высота для мобильных
+        function updateVH() {
+            document.documentElement.style.setProperty('--vh', `${window.innerHeight * 0.01}px`);
+        }
+        window.addEventListener('resize', updateVH);
+        updateVH();
+
         const feed = document.getElementById('feed');
-        const originalSlides = document.querySelectorAll('.video-slide');
+        const slides = document.querySelectorAll('.video-slide');
         const navContainer = document.getElementById('top-nav');
-        const totalSlides = originalSlides.length;
 
-        // Клонируем первый и последний слайды для бесконечного скролла
-        const firstClone = originalSlides[0].cloneNode(true);
-        const lastClone = originalSlides[totalSlides - 1].cloneNode(true);
-        
-        feed.appendChild(firstClone);
-        feed.insertBefore(lastClone, originalSlides[0]);
-
-        const allSlides = document.querySelectorAll('.video-slide');
-
-        // Создаем индикаторы (только для оригинальных слайдов)
-        originalSlides.forEach((_, i) => {
+        // Создаем индикаторы
+        slides.forEach(() => {
             const bar = document.createElement('div');
             bar.className = 'nav-bar';
             bar.innerHTML = '<div class="nav-fill"></div>';
@@ -99,51 +90,25 @@
 
         const navBars = document.querySelectorAll('.nav-bar');
 
-        function updateUI(index) {
-            // Превращаем индекс клонов в индекс оригинала (0-4)
-            let actualIndex = index - 1;
-            if (actualIndex < 0) actualIndex = totalSlides - 1;
-            if (actualIndex >= totalSlides) actualIndex = 0;
+        function updateUI() {
+            const scrollPos = feed.scrollTop;
+            const slideHeight = feed.clientHeight;
+            const activeIndex = Math.round(scrollPos / slideHeight);
 
-            allSlides.forEach((slide, i) => {
-                slide.classList.toggle('active', i === index);
+            slides.forEach((slide, i) => {
+                slide.classList.toggle('active', i === activeIndex);
             });
 
             navBars.forEach((bar, i) => {
-                bar.classList.toggle('active-bar', i <= actualIndex);
                 const fill = bar.querySelector('.nav-fill');
-                if (i === actualIndex) {
-                    fill.style.width = '70%';
-                } else if (i < actualIndex) {
-                    fill.style.width = '100%';
-                } else {
-                    fill.style.width = '0%';
-                }
+                if (i === activeIndex) fill.style.width = '70%';
+                else if (i < activeIndex) fill.style.width = '100%';
+                else fill.style.width = '0%';
             });
         }
 
-        feed.addEventListener('scroll', () => {
-            const scrollPos = feed.scrollTop;
-            const slideHeight = feed.clientHeight;
-            const index = Math.round(scrollPos / slideHeight);
-
-            // Бесшовный переход
-            if (scrollPos <= 0) {
-                // Если в самом верху (клон последнего), прыгаем на реальный последний
-                feed.scrollTo(0, slideHeight * totalSlides);
-            } else if (scrollPos >= slideHeight * (totalSlides + 1)) {
-                // Если в самом низу (клон первого), прыгаем на реальный первый
-                feed.scrollTo(0, slideHeight);
-            }
-
-            updateUI(index);
-        });
-
-        // Устанавливаем начальную позицию на первый реальный слайд
-        window.onload = () => {
-            feed.scrollTo(0, feed.clientHeight);
-            updateUI(1);
-        };
+        feed.addEventListener('scroll', updateUI);
+        window.onload = updateUI;
     </script>
 </body>
 </html>
